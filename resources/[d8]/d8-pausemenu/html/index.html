@@ -19,10 +19,33 @@
         <button data-action="settings" data-panel="controls">Controls</button>
         <button data-action="settings" data-panel="game">Game</button>
       </div>
+      <button id="btn-resource-settings" data-action="resource-settings" class="res-btn" hidden>
+        <span>Resource settings</span>
+        <span id="res-count" class="count-badge">0</span>
+      </button>
       <button data-action="quit" class="quit">Quit to desktop</button>
     </nav>
     <footer><span id="players"></span><span class="credit">DAY<b>8</b></span></footer>
   </aside>
+
+  <section id="settings-sheet" class="settings-sheet" hidden aria-label="Resource settings">
+    <header class="sheet-head">
+      <div>
+        <p class="kicker">Settings <i id="sheet-resource-id"></i></p>
+        <h2 id="sheet-title">Resource settings</h2>
+        <p id="sheet-desc" class="sheet-desc"></p>
+      </div>
+      <button type="button" data-action="close-settings" class="icon-btn" aria-label="Close">Close</button>
+    </header>
+    <div id="sheet-resources" class="pill-bar" hidden></div>
+    <div id="sheet-tabs" class="tab-bar" hidden></div>
+    <div id="sheet-body" class="sheet-body"></div>
+    <footer class="sheet-foot">
+      <span id="sheet-status" class="sheet-status"></span>
+      <button type="button" data-action="reset-settings" class="reset-btn">Reset defaults</button>
+    </footer>
+  </section>
+
   <script src="app.js"></script>
 </body>
 </html>
