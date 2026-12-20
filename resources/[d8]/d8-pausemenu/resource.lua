@@ -1,6 +1,6 @@
 -- d8-pausemenu: Day8 default resource and the reference example for HTML pause menus
 name 'd8-pausemenu'
-version '0.2.0'
+version '0.2.1'
 author 'Steel Hull Studio'
 description 'Pause menu: resume, settings, server info, buttons from other resources, quit (HTML)'
 

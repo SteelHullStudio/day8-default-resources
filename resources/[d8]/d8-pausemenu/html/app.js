@@ -37,7 +37,7 @@
   window.addEventListener('message', (e) => { const m = e.data || {}; if (m.type === 'day8:pausemenu') render(m); });
 
   // In the game the NUI engine gives the page GetParentResourceName(); every call goes through Day8's built-in
-  // callback __day8_pausemenu. Escape is the game's own key there: it closes the menu.
+  // callback __day8_pausemenu.
   if (!window.Day8 && typeof GetParentResourceName === 'function') {
     const call = (data) => fetch('https://' + GetParentResourceName() + '/__day8_pausemenu', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }).then((r) => r.json());
@@ -51,10 +51,16 @@
     window.Day8.state().then((m) => { if (m && m.type === 'day8:pausemenu') render(m); }).catch(() => {});
   }
 
+  // Escape closes the menu. While the page has the keyboard the game never sees the key, so the page answers it.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || document.body.classList.contains('closed')) return;
+    e.preventDefault();
+    if (window.Day8) window.Day8.resume();
+  });
+
   if (!window.Day8) {   // preview in a normal browser
     const log = (s) => console.log('[preview] ' + s);
     window.Day8 = { resume: () => log('resume'), openSettings: (p) => log('settings ' + p), pressItem: (id) => log('item ' + id), quit: () => log('quit'), state: () => Promise.resolve(null), preview: true };
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') Day8.resume(); });
     window.postMessage({ type: 'day8:pausemenu', open: true, serverName: 'Preview server', playerName: 'Survivor', players: 3, maxPlayers: 16,
       items: [{ id: 'rules', label: 'Server rules', resource: 'my-rules' }] }, '*');
   }
