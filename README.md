@@ -4,6 +4,8 @@ The default resources and ready-made settings for a [Day8](https://day8.steelhul
 Day8 is a platform for modded 7 Days to Die servers. Copy this repository next to your 7 Days to Die
 dedicated server as the starting point for your own.
 
+**More about it:** https://day8.steelhullstudio.nl/resources/r/3-day8-default-resources. Each resource has its own page too: [d8-admin](https://day8.steelhullstudio.nl/resources/r/15-d8-admin) · [d8-pausemenu](https://day8.steelhullstudio.nl/resources/r/16-d8-pausemenu) · [d8-loadscreen](https://day8.steelhullstudio.nl/resources/r/5-d8-loadscreen) · [d8-welcome](https://day8.steelhullstudio.nl/resources/r/18-d8-welcome) · [d8-queue](https://day8.steelhullstudio.nl/resources/r/17-d8-queue) · [d8-bare-1000](https://day8.steelhullstudio.nl/resources/r/4-d8-bare-1000-bare-gamemode) · [d8-blank](https://day8.steelhullstudio.nl/resources/r/19-d8-blank-blank-gamemode) · [d8-vanilla](https://day8.steelhullstudio.nl/resources/r/20-d8-vanilla-vanilla-gamemode).
+
 ## Presets
 Pick one, copy it to `day8.cfg` next to the server executable, and change it as you like:
 
