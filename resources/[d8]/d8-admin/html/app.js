@@ -84,8 +84,83 @@
       b.classList.toggle('on', !!(state.modes && state.modes[b.dataset.mode]));
     });
     $('names').hidden = !rights.names;
+    $('itemsTab').hidden = !rights.give;
+    if (!rights.give) showItems(false);
     $('names').classList.toggle('on', !!state.names);
     renderDetail();
+  }
+
+  // ---- Items page: search, pictures, amount, quality, to one player or everyone ----
+  const icons = {};
+  let items = [];
+  let itemTotal = 0;
+  let picked = null;
+  let searchTimer = null;
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+
+  function askIcons(names) {
+    names = names.filter((n) => n && !(n in icons)).slice(0, 100);
+    if (!names.length) return;
+    names.forEach((n) => { icons[n] = null; });
+    fetch(`https://${resource}/__day8_icons`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ icons: names }) })
+      .then((r) => r.json()).then((r) => {
+        if (r && r.icons) Object.entries(r.icons).forEach(([n, d]) => { icons[n] = d; });
+        const more = r && Array.isArray(r.more) ? r.more : [];
+        more.forEach((n) => { delete icons[n]; });
+        renderItems();
+        if (more.length && more.length < names.length) askIcons(more);
+      }).catch(() => {});
+  }
+
+  function loadItems(append) {
+    const search = $('itemSearch').value.trim();
+    fetch(`https://${resource}/items`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ search, offset: append ? items.length : 0 }) })
+      .then((r) => r.json()).then((r) => {
+        const got = list(r && r.items);
+        items = append ? items.concat(got) : got;
+        itemTotal = Number(r && r.total) || items.length;
+        renderItems();
+        askIcons(got.map((it) => it.icon || it.name));
+      }).catch(() => {});
+  }
+
+  function renderItems() {
+    const grid = $('itemGrid');
+    grid.textContent = '';
+    $('itemCount').textContent = itemTotal ? `${itemTotal} items` : '';
+    if (!items.length) grid.appendChild(el('p', { class: 'empty', text: 'No item by that name.' }));
+    items.forEach((it) => {
+      const img = el('img', { alt: '', src: icons[it.icon || it.name] || BLANK });
+      grid.appendChild(el('button', { class: 'item' + (picked && picked.name === it.name ? ' on' : ''), type: 'button', title: it.name,
+        onclick: () => pick(it) }, [img, el('span', { text: it.label || it.name })]));
+    });
+    $('itemMore').hidden = items.length >= itemTotal;
+  }
+
+  function pick(it) {
+    picked = it;
+    $('giveForm').hidden = false;
+    $('giveName').textContent = it.label || it.name;
+    $('giveId').textContent = it.name;
+    $('giveIcon').src = icons[it.icon || it.name] || BLANK;
+    $('giveQualityBox').hidden = !it.quality;
+    $('giveAmount').max = String(state.maxAmount || 10000);
+    const who = $('giveWho');
+    who.textContent = '';
+    const rights = state.rights || {};
+    list(state.players).forEach((p) => who.appendChild(el('option', { value: String(p.source), text: p.name + (p.source === state.me ? ' (you)' : '') })));
+    if (rights.giveall) who.appendChild(el('option', { value: 'all', text: 'Everyone in the game' }));
+    who.value = String(selected || state.me);
+    renderItems();
+  }
+
+  function showItems(on) {
+    $('items').hidden = !on;
+    $('cols').hidden = on;
+    $('search').hidden = on;
+    $('itemsTab').textContent = on ? 'Players' : 'Items';
+    if (on && !items.length) loadItems(false);
   }
 
   function close() {
@@ -108,6 +183,18 @@
   });
   $('names').onclick = () => act('names', null, { on: !$('names').classList.contains('on') });
   $('formCancel').onclick = () => { $('form').hidden = true; };
+  $('itemsTab').onclick = () => showItems($('items').hidden);
+  $('itemSearch').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => loadItems(false), 250); };
+  $('itemMore').onclick = () => loadItems(true);
+  $('giveCancel').onclick = () => { picked = null; $('giveForm').hidden = true; renderItems(); };
+  $('giveForm').onsubmit = (e) => {
+    e.preventDefault();
+    if (!picked) return;
+    const who = $('giveWho').value;
+    act('give', who === 'all' ? 0 : Number(who), {
+      item: picked.name, amount: Number($('giveAmount').value) || 1, quality: Number($('giveQuality').value) || 0, everyone: who === 'all',
+    });
+  };
   $('form').onsubmit = (e) => {
     e.preventDefault();
     if (!pending) return;
@@ -120,7 +207,7 @@
   if (location.search.includes('preview')) {
     state = {
       me: 1, names: true, modes: { fly: true, noclip: true, god: false, invisible: false }, bans: ['1h', '12h', '1d', '7d', '30d', 'permanent'],
-      rights: { teleport: true, heal: true, revive: true, kill: true, freeze: true, message: true, kick: true, ban: true, spectate: true, modes: true, names: true },
+      rights: { give: true, giveall: true, teleport: true, heal: true, revive: true, kill: true, freeze: true, message: true, kick: true, ban: true, spectate: true, modes: true, names: true },
       players: [
         { source: 1, name: 'King Geoffrey', admin: true, x: -1650, y: 82, z: 1740 }, { source: 2, name: 'Ray', x: 1180, y: 62, z: 780, frozen: true },
         { source: 5, name: 'Mila', x: 20, y: 60, z: -310 }, { source: 7, name: 'Griefer', x: 900, y: 61, z: -1880 },

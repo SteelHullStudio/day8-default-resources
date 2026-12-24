@@ -8,9 +8,21 @@ local function may(source, what)
     return IsPlayerAceAllowed(source, 'd8admin.use') and (what == nil or IsPlayerAceAllowed(source, 'd8admin.' .. what))
 end
 
+-- Giving items: Config.Give.Ace for one player, Config.Give.EveryoneAce for everyone at once (admins may both)
+local function mayGive(source, everyone)
+    if type(source) ~= 'number' or source <= 0 then return false end
+    if IsPlayerAdmin(source) then return true end
+    local g = Config.Give or {}
+    if g.Enabled == false then return false end
+    local ace = everyone and (g.EveryoneAce or 'd8admin.giveall') or (g.Ace or 'd8admin.give')
+    return IsPlayerAceAllowed(source, ace) == true
+end
+
 local function rights(source)
     local r = {}
     for _, a in ipairs(ACTIONS) do r[a] = may(source, a) end
+    r.give = mayGive(source, false)
+    r.giveall = mayGive(source, true)
     return r
 end
 
@@ -41,6 +53,7 @@ end
 local function show(source)
     TriggerClientEvent('d8-admin:show', source, {
         me = source, players = players(), rights = rights(source), names = names[source] == true, bans = Config.BanDurations,
+        maxAmount = math.max(1, math.floor(tonumber((Config.Give or {}).MaxAmount) or 10000)),
     })
 end
 
@@ -71,6 +84,12 @@ local function namesLoop()
     if ok and count > 0 then SetTimeout(math.max(1, Config.NamesSeconds) * 1000, namesLoop) end
 end
 
+Give.Setup({
+    may = mayGive,
+    log = function(source, text, data) log(source, 'give', text) end,
+    tell = tell,
+})
+
 RegisterNetEvent('d8-admin:open', function()
     local source = source
     if not may(source) then tell(source, 'The admin menu is for staff.', 'error') return end
@@ -96,6 +115,14 @@ RegisterNetEvent('d8-admin:act', function(action, target, data)
         if next(names) ~= nil and not was then namesLoop() else refreshNames() end
         log(source, 'player names ' .. (data.on == true and 'on' or 'off'))
         show(source)
+        return
+    end
+
+    if action == 'give' then
+        -- the page sends the item's exact name; the server checks right, item, amount and quality again
+        local who = data.everyone == true and 'all' or tostring(tonumber(target) or 0)
+        local ok, line = Give.Give(source, who, type(data.item) == 'string' and data.item:sub(1, 128) or '', data.amount, data.quality)
+        tell(source, line, ok and 'success' or 'error')
         return
     end
 
@@ -175,4 +202,10 @@ end)
 
 RegisterCommand('admin', function(source)
     if may(source) then show(source) else tell(source, 'The admin menu is for staff.', 'error') end
+end, false)
+
+-- /giveitem <player | all> <item> [amount] [quality], also from the server console
+RegisterCommand('giveitem', function(source, args)
+    if source ~= 0 and not mayGive(source, false) then tell(source, 'You may not give items.', 'error') return end
+    Give.Command(source, args)
 end, false)

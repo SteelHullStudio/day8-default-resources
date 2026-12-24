@@ -18,4 +18,16 @@ Config = {
     NamesSeconds = 3,
     -- Ban lengths offered in the menu
     BanDurations = { '1h', '12h', '1d', '7d', '30d', 'permanent' },
+    -- Giving items: /giveitem <player | all> <item> [amount] [quality] (also from the server console) and the Items page.
+    -- Admins may always; others need Ace (one player) or EveryoneAce (everyone at once):
+    --   add_ace group.moderator d8admin.give allow
+    Give = {
+        Enabled = true,
+        Ace = 'd8admin.give',
+        EveryoneAce = 'd8admin.giveall',
+        MaxAmount = 10000,          -- the most at a time
+        Tell = true,                -- the player gets a line about it
+        Message = 'Staff gave you {amount}x {item}.',
+        Never = {},                 -- items that may never be given, e.g. { 'gunBotT3JunkDrone' }
+    },
 }

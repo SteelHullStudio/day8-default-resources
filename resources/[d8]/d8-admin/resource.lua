@@ -1,8 +1,8 @@
 -- d8-admin: Day8 default resource
 name 'd8-admin'
-version '0.1.2'
+version '0.2.0'
 author 'Steel Hull Studio'
-description 'In-game admin menu: players, teleport, heal, freeze, kick, ban, spectate, fly, noclip, god mode, player names'
+description 'In-game admin menu: players, teleport, heal, freeze, kick, ban, spectate, fly, noclip, god mode, player names, giving items to one player or everyone'
 
 config 'config.lua'                 -- key, who may use it and what; defaults in config.default.lua
 ui_page 'html/index.html'

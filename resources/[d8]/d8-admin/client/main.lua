@@ -37,6 +37,24 @@ RegisterNUICallback('act', function(d, cb)
     cb({ ok = true })
 end)
 
+-- the item page: the game's items in this player's own language, a page at a time
+RegisterNUICallback('items', function(d, cb)
+    local fn = rawget(_G, 'GetGameItems')
+    if type(fn) ~= 'function' then cb({ total = 0, items = {} }) return end
+    d = type(d) == 'table' and d or {}
+    local ok, r = pcall(fn, {
+        search = type(d.search) == 'string' and d.search:sub(1, 64) or '',
+        offset = math.max(0, math.floor(tonumber(d.offset) or 0)),
+        limit = 60, includeBlocks = true, includeDev = d.dev == true,
+    })
+    if not ok or type(r) ~= 'table' then cb({ total = 0, items = {} }) return end
+    local items = {}
+    for _, it in ipairs(r.items or {}) do
+        items[#items + 1] = { name = it.name, label = it.label, icon = it.icon, quality = it.quality == true, stack = it.stack }
+    end
+    cb({ total = tonumber(r.total) or #items, items = items })
+end)
+
 RegisterNUICallback('refresh', function(_, cb)
     TriggerServerEvent('d8-admin:open')
     cb({ ok = true })

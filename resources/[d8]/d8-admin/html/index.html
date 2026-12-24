@@ -11,6 +11,7 @@
     <header>
       <div class="brand">Day<b>8</b><span>Admin</span></div>
       <input id="search" placeholder="Search a player" aria-label="Search a player">
+      <button class="btn ghost" id="itemsTab" type="button" hidden>Items</button>
       <button class="btn ghost" id="refresh" type="button">Refresh</button>
       <button class="btn ghost" id="close" type="button">Close</button>
     </header>
@@ -24,7 +25,30 @@
       <button class="toggle" id="names" type="button">Player names</button>
     </section>
 
-    <div class="cols">
+    <section class="items" id="items" hidden>
+      <div class="itembar">
+        <input id="itemSearch" placeholder="Search an item" aria-label="Search an item">
+        <span class="muted" id="itemCount"></span>
+      </div>
+      <div class="itemgrid" id="itemGrid"></div>
+      <div class="itempager"><button class="btn ghost" id="itemMore" type="button" hidden>More</button></div>
+      <form class="giveform" id="giveForm" hidden>
+        <div class="givehead"><img id="giveIcon" alt=""><b id="giveName"></b><small id="giveId"></small></div>
+        <div class="giverow">
+          <label>Amount <input id="giveAmount" type="number" min="1" value="1"></label>
+          <label id="giveQualityBox">Quality <select id="giveQuality">
+            <option value="0">Any</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
+          </select></label>
+          <label>To <select id="giveWho"></select></label>
+        </div>
+        <div class="row">
+          <button class="btn ghost" type="button" id="giveCancel">Cancel</button>
+          <button class="btn solid" type="submit" id="giveOk">Give</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="cols" id="cols">
       <div class="list" id="players"></div>
       <aside class="detail" id="detail">
         <p class="empty" id="pick">Pick a player on the left.</p>

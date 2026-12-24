@@ -49,3 +49,21 @@ h2 { font: 700 2.4vh/1.1 var(--head); letter-spacing: -0.02em; }
 form { margin-top: 1.8vh; padding-top: 1.8vh; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 0.8vh; }
 form label { color: var(--muted); font-size: 1.35vh; }
 .row { display: flex; justify-content: flex-end; gap: 0.8vh; }
+
+/* Items page */
+.items { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.itembar { display: flex; align-items: center; gap: 1.2vh; padding: 1.3vh 2vh; border-bottom: 1px solid var(--line); }
+.itembar input { flex: 1; }
+.muted { color: var(--muted); font-size: 1.3vh; }
+.itemgrid { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(11vh, 1fr)); gap: 0.6vh; padding: 1.2vh 2vh; align-content: start; }
+.item { display: flex; flex-direction: column; align-items: center; gap: 0.5vh; padding: 0.8vh 0.4vh; color: var(--text); background: var(--deep); border: 1px solid var(--line); border-radius: 2px; font: inherit; font-size: 1.2vh; cursor: pointer; text-align: center; }
+.item:hover, .item.on { border-color: var(--accent); }
+.item img, .givehead img { width: 5.6vh; height: 5.6vh; object-fit: contain; }
+.item span { line-height: 1.2; max-height: 2.9vh; overflow: hidden; }
+.itempager { display: flex; justify-content: center; padding: 0.4vh; }
+.giveform { margin: 0; padding: 1.4vh 2vh; border-top: 1px solid var(--line); }
+.givehead { display: flex; align-items: center; gap: 1vh; }
+.givehead small { color: var(--faint); font-family: var(--mono); }
+.giverow { display: flex; flex-wrap: wrap; gap: 1.2vh; }
+.giverow label { display: flex; flex-direction: column; gap: 0.4vh; color: var(--muted); font-size: 1.25vh; }
+.giverow input { width: 12vh; }
